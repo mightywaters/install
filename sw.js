@@ -1,5 +1,5 @@
 /* Install — offline support. Bump VERSION whenever you change any app file. */
-var VERSION = 'install-v1';
+var VERSION = 'install-v3';
 var SHELL = [
   './', 'index.html', 'styles.css', 'app.js', 'signature_pad.umd.min.js', 'jspdf.umd.min.js',
   'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png',

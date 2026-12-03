@@ -24,6 +24,7 @@
     gear: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>',
     share: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M7 8l5-5 5 5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>',
     edit: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>',
+    cal: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>',
     left: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>',
     right: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>'
   };
@@ -44,6 +45,8 @@
   }
   function fmtStamp(iso) { return new Date(iso).toLocaleString('en-US', { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' }); }
   function plural(n, a, b) { return n + ' ' + (n === 1 ? a : (b || a + 's')); }
+  function artCount(stop) { var n = parseInt(stop.artCount, 10); return n > 0 ? n : stop.pieces.length; }
+  function artLabel(stop) { return plural(artCount(stop), 'artwork'); }
   function jobNo(stop) { return '#' + stop.id.slice(-5).toUpperCase(); }
 
   // Inches: accepts "16", "16.5", "16 1/2", "16-1/2", "1/2"
@@ -91,7 +94,7 @@
 
   function newStop(date) {
     return {
-      id: uid(), date: date || todayISO(), time: '', type: 'install', site: '', address: '',
+      id: uid(), date: date || todayISO(), time: '', type: 'install', site: '', address: '', artCount: '',
       contactName: '', contactPhone: '', contactEmail: '', wallType: '', access: '', status: 'planned',
       pieces: [], tools: DEFAULT_TOOLS.map(function (t) { return { id: uid(), item: t, who: '' }; }),
       wall: { width: '144', height: '96', center: '57', gap: '3', mode: 'auto' },
@@ -103,7 +106,7 @@
 
   function sampleStop() {
     var s = newStop(todayISO());
-    s.sample = true; s.time = '10:30'; s.site = 'Sample: Harbor Dental — Lobby'; s.address = '100 Main St';
+    s.sample = true; s.artCount = '3'; s.time = '10:30'; s.site = 'Sample: Harbor Dental — Lobby'; s.address = '100 Main St';
     s.contactName = 'Office manager'; s.wallType = 'Drywall, steel studs'; s.access = 'Use the rear loading dock. Ask the front desk for the elevator key.';
     var specs = [['Harbor at dusk', 36, 34, 'Acrylic', '18 lb', 3], ['Tide chart', 18, 26, 'UV glass', '', 2.5], ['Gull study', 12, 16, 'UV glass', '', 2]];
     s.pieces = specs.map(function (a) { var p = newPiece(); p.title = a[0]; p.w = String(a[1]); p.h = String(a[2]); p.glazing = a[3]; p.weight = a[4]; p.drop = String(a[5]); return p; });
@@ -207,6 +210,7 @@
     if (h[0] === 'new') return { name: 'edit', id: null, date: h[1] };
     if (h[0] === 'day' && h[1]) return { name: 'list', date: h[1] };
     if (h[0] === 'settings') return { name: 'settings' };
+    if (h[0] === 'cal') return { name: 'cal', month: h[1] || todayISO().slice(0, 7), sel: h[2] || todayISO() };
     return { name: 'list', date: todayISO() };
   }
   function go(hash) { if (location.hash === hash) render(); else location.hash = hash; }
@@ -227,6 +231,7 @@
     switch (route.name) {
       case 'list': html = viewList(route.date); break;
       case 'settings': html = viewSettings(); break;
+      case 'cal': html = viewCal(route.month, route.sel); break;
       case 'edit': html = viewEdit(stop, route.date); break;
       case 'load': html = viewLoad(stop); break;
       case 'hang': html = viewHang(stop); break;
@@ -272,7 +277,7 @@
   /* ---------- View: day list ---------- */
   function viewList(date) {
     var stops = stopsOn(date), pieces = 0, installs = 0, drops = 0;
-    stops.forEach(function (s) { pieces += s.pieces.length; s.type === 'install' ? installs++ : drops++; });
+    stops.forEach(function (s) { pieces += artCount(s); s.type === 'install' ? installs++ : drops++; });
     var next = stops.find(function (s) { return s.status !== 'done'; });
     var rest = stops.filter(function (s) { return s !== next; });
     var isToday = date === todayISO();
@@ -281,13 +286,13 @@
       '<a class="icon-btn" href="#/settings" aria-label="Settings">' + I.gear + '</a></div>' +
       pendingBanner() +
       '<div class="between"><button class="icon-btn" data-act="day" data-d="-1" aria-label="Previous day">' + I.left + '</button>' +
-      '<div style="text-align:center"><div class="label" style="padding:0">' + (isToday ? 'Today' : '&nbsp;') + '</div><div style="font-weight:700;font-size:16px">' + esc(fmtDate(date, true)) + '</div></div>' +
+      '<a class="datebtn" href="#/cal/' + date.slice(0, 7) + '/' + date + '" aria-label="Open calendar. Showing ' + esc(fmtDate(date, true)) + '"><span class="label" style="padding:0">' + (isToday ? 'Today' : 'Tap for calendar') + '</span><span class="row" style="gap:6px;justify-content:center;font-weight:700;font-size:16px;color:#fff">' + esc(fmtDate(date, true)) + '<span style="display:inline-flex;width:18px;height:18px;color:#F67ADF">' + I.cal + '</span></span></a>' +
       '<button class="icon-btn" data-act="day" data-d="1" aria-label="Next day">' + I.right + '</button></div>' +
       (isToday ? '' : '<button class="btn small cream" data-act="today" style="align-self:center">Back to today</button>') +
       '<h1 class="h1 xl">' + (stops.length ? plural(stops.length, 'stop') : 'no stops') + '</h1>';
     if (stops.length) {
       h += '<div class="bars">' +
-        '<div class="bar" style="height:100%;background:#F67ADF"><b>' + pieces + '</b><span>' + (pieces === 1 ? 'Piece' : 'Pieces') + '</span></div>' +
+        '<div class="bar" style="height:100%;background:#F67ADF"><b>' + pieces + '</b><span>' + (pieces === 1 ? 'Artwork' : 'Artworks') + '</span></div>' +
         '<div class="bar" style="height:84%;background:#E0EF4A"><b>' + installs + '</b><span>' + (installs === 1 ? 'Install' : 'Installs') + '</span></div>' +
         '<div class="bar" style="height:68%;background:#FFB249"><b>' + drops + '</b><span>Drop-off' + (drops === 1 ? '' : 's') + '</span></div></div>';
     }
@@ -297,7 +302,7 @@
         '<div class="between"><span class="label" style="color:#fff;padding:0">Next · stop ' + idx + ' · ' + (next.type === 'install' ? 'Install' : 'Drop-off') + '</span><span class="chip">' + fmtTime(next.time) + '</span></div>' +
         '<h2 class="card-title">' + esc(next.site || 'Untitled stop') + '</h2>' +
         (next.address ? '<div style="font-size:14px;color:#E4E3FF">' + esc(next.address) + '</div>' : '') +
-        '<div class="chips"><span class="chip pink">' + plural(next.pieces.length, 'piece') + '</span>' +
+        '<div class="chips"><span class="chip pink">' + artLabel(next) + ' to deliver</span>' +
         (next.wallType ? '<span class="chip lime">' + esc(next.wallType) + '</span>' : '') +
         (next.sample ? '<span class="chip orange">Sample — delete anytime</span>' : '') + '</div>' +
         '<div class="row"><a class="btn black" style="flex:1" href="#/stop/' + next.id + '">Open stop</a>' +
@@ -306,7 +311,7 @@
     if (rest.length) {
       h += '<h2 class="h2">' + (next ? 'also on this day' : 'all done') + '</h2><div class="list">' + rest.map(function (s) {
         return '<a class="pill-row' + (s.status === 'done' ? ' ink' : '') + '" href="#/stop/' + s.id + '"><span class="num">' + (stops.indexOf(s) + 1) + '</span>' +
-          '<span class="txt"><span class="t1" style="display:block">' + esc(s.site || 'Untitled stop') + '</span><span class="t2" style="display:block">' + fmtTime(s.time) + ' · ' + plural(s.pieces.length, 'piece') + '</span></span>' +
+          '<span class="txt"><span class="t1" style="display:block">' + esc(s.site || 'Untitled stop') + '</span><span class="t2" style="display:block">' + fmtTime(s.time) + ' · ' + artLabel(s) + '</span></span>' +
           (s.status === 'done' ? '<span class="chip lime caps">Done</span>' : '<span class="chip ' + (s.type === 'install' ? 'lime' : 'orange') + ' caps">' + (s.type === 'install' ? 'Install' : 'Drop-off') + '</span>') + '</a>';
       }).join('') + '</div>';
     }
@@ -327,11 +332,12 @@
       (s.contactName || s.contactPhone || s.contactEmail ? '<div class="between"><div style="min-width:0"><div class="label dark">On-site contact</div><div style="font-size:15px;font-weight:700">' + esc(s.contactName || '—') + '</div></div><div class="row">' +
         (s.contactPhone ? '<a class="icon-btn pink" href="' + telURL(s.contactPhone) + '" aria-label="Call">' + I.phone + '</a><a class="icon-btn lime" href="' + smsURL(s.contactPhone) + '" aria-label="Text">' + I.msg + '</a>' : '') +
         (s.contactEmail ? '<a class="icon-btn" style="background:#000;color:#FFF4C4" href="mailto:' + esc(s.contactEmail) + '" aria-label="Email">' + I.mail + '</a>' : '') + '</div></div>' : '') +
+      '<div class="between"><div><div class="label dark">Artworks to deliver</div><div style="font-family:var(--display);font-size:26px;font-weight:900">' + artCount(s) + '</div></div>' + (s.pieces.length < artCount(s) ? '<span class="chip orange">' + (artCount(s) - s.pieces.length) + ' not listed yet</span>' : '') + '</div>' +
       (s.wallType ? '<div><div class="label dark">Wall</div><div style="font-size:15px;font-weight:600">' + esc(s.wallType) + '</div></div>' : '') +
       (s.access ? '<div><div class="label dark">Access notes</div><div style="font-size:15px;line-height:1.45">' + esc(s.access) + '</div></div>' : '') +
       '</div>' +
       '<div class="list">' +
-      '<a class="pill-row" href="#/stop/' + s.id + '/load"><span class="num" style="background:#F67ADF;color:#000">1</span><span class="txt"><span class="t1" style="display:block">Load the van</span><span class="t2" style="display:block">' + loaded + ' of ' + plural(s.pieces.length, 'piece') + ' loaded · ' + claimed + '/' + s.tools.length + ' tools claimed</span></span>' + I.right.replace('<svg', '<svg width="20" height="20"') + '</a>' +
+      '<a class="pill-row" href="#/stop/' + s.id + '/load"><span class="num" style="background:#F67ADF;color:#000">1</span><span class="txt"><span class="t1" style="display:block">Load the van</span><span class="t2" style="display:block">' + loaded + ' of ' + artLabel(s) + ' loaded · ' + claimed + '/' + s.tools.length + ' tools claimed</span></span>' + I.right.replace('<svg', '<svg width="20" height="20"') + '</a>' +
       (s.type === 'install' ? '<a class="pill-row" href="#/stop/' + s.id + '/hang"><span class="num" style="background:#E0EF4A;color:#000">2</span><span class="txt"><span class="t1" style="display:block">Hanging plan</span><span class="t2" style="display:block">Hook heights, spacing, on-site checklist</span></span>' + I.right.replace('<svg', '<svg width="20" height="20"') + '</a>' : '') +
       '<a class="pill-row' + (s.signoff ? ' ink' : '') + '" href="#/stop/' + s.id + '/sign"><span class="num" style="background:#504BEF;color:#fff">' + (s.type === 'install' ? 3 : 2) + '</span><span class="txt"><span class="t1" style="display:block">Client sign-off</span><span class="t2" style="display:block">' + (s.signoff ? 'Signed ' + esc(fmtStamp(s.signoff.signedAt)) : 'Photos, confirmations, signature') + '</span></span>' + (s.signoff ? '<span class="chip lime caps">Done</span>' : I.right.replace('<svg', '<svg width="20" height="20"')) + '</a>' +
       '</div>' +
@@ -353,6 +359,7 @@
       '<div class="seg" role="group" aria-label="Stop type"><button data-act="type" data-v="install" aria-pressed="' + (s.type === 'install') + '">Install</button><button data-act="type" data-v="dropoff" aria-pressed="' + (s.type === 'dropoff') + '">Drop-off only</button></div>' +
       f('Client / site', 'site', 'text', 'e.g. Harbor Dental — Lobby', ' autocomplete="off"') +
       f('Address', 'address', 'text', 'Street, city', ' autocomplete="street-address"') +
+      f('Number of artworks to deliver', 'artCount', 'number', 'e.g. 6', ' inputmode="numeric" min="0" step="1"') +
       '<div class="grid2">' + f('Date', 'date', 'date') + f('Time', 'time', 'time') + '</div>' +
       f('On-site contact', 'contactName', 'text', 'Name', ' autocomplete="off"') +
       '<div class="grid2">' + f('Phone', 'contactPhone', 'tel', 'For calls & texts', ' inputmode="tel"') + f('Email', 'contactEmail', 'email', 'For the PDF copy', ' inputmode="email"') + '</div>' +
@@ -369,7 +376,8 @@
     var loaded = s.pieces.filter(function (p) { return p.loaded; }).length;
     var claimed = s.tools.filter(function (t) { return t.who.trim(); }).length;
     var h = '<div class="screen">' + header(s, 'load the van') +
-      '<div class="pill-row" style="background:#E0EF4A"><span class="num" style="width:56px;height:56px;border-radius:28px;color:#E0EF4A">' + loaded + '/' + s.pieces.length + '</span><span class="txt" style="font-size:14px;font-weight:600;line-height:1.35;white-space:normal">Tap the circle as each piece goes in. Photograph any chip, scratch or crack before you leave.</span></div>' +
+      '<div class="pill-row" style="background:#E0EF4A"><span class="num" style="width:56px;height:56px;border-radius:28px;color:#E0EF4A">' + loaded + '/' + artCount(s) + '</span><span class="txt" style="font-size:14px;font-weight:600;line-height:1.35;white-space:normal">Tap the circle as each piece goes in. Photograph any chip, scratch or crack before you leave.</span></div>' +
+      (s.pieces.length < artCount(s) ? '<div class="banner"><span class="grow">' + artLabel(s) + ' to deliver, ' + s.pieces.length + ' listed. Add the other ' + (artCount(s) - s.pieces.length) + ' below.</span></div>' : '') +
       '<div class="between"><div class="label">Pieces</div><button class="btn small pink" data-act="add-piece">' + I.plus + ' Add piece</button></div>' +
       '<div class="list">' + (s.pieces.length ? s.pieces.map(function (p, i) {
         var spec = [p.w && p.h ? fmtIn(parseIn(p.w)).replace('″', '') + '×' + fmtIn(parseIn(p.h)) : '', p.glazing, p.weight].filter(Boolean).join(' · ');
@@ -605,7 +613,7 @@
       '<div class="label dark">Saved with job ' + jobNo(s) + '</div>' +
       '<div class="sig-img"><img src="' + r.sigImg + '" alt="Client signature"></div>' +
       '<div class="kv"><div><small>Printed name</small><b>' + esc(r.name) + '</b></div><div><small>Signed</small><b>' + esc(fmtStamp(r.signedAt)) + '</b></div>' +
-      '<div><small>Site</small><b>' + esc(s.site || '—') + '</b></div><div><small>Pieces</small><b>' + plural(s.pieces.length, 'piece') + '</b></div></div>' +
+      '<div><small>Site</small><b>' + esc(s.site || '—') + '</b></div><div><small>Artworks delivered</small><b>' + artCount(s) + '</b></div></div>' +
       '<div style="display:flex;flex-direction:column;gap:6px">' + r.confirms.map(function (c) { return '<div class="row" style="font-size:14px;font-weight:600"><span class="check on" style="width:22px;height:22px">' + I.check.replace('<svg', '<svg style="width:11px;height:11px"') + '</span>' + esc(c) + '</div>'; }).join('') + '</div>' +
       '<div class="muted dark" style="font-size:12px">“' + esc(r.statement) + '”</div>' +
       (r.photos.length ? photoGrid(r.photos, false) : '') +
@@ -636,7 +644,7 @@
     var lines = [s.address, (s.type === 'install' ? 'Install' : 'Drop-off') + ' · ' + fmtDate(s.date, true) + (s.time ? ' · ' + fmtTime(s.time) : ''), s.contactName ? 'On-site contact: ' + s.contactName : ''].filter(Boolean);
     lines.forEach(function (l) { J.text(J.splitTextToSize(l, W - 2 * M), M, y); y += 15; });
     y += 8;
-    J.setFont('helvetica', 'bold'); J.setFontSize(10); J.text('PIECES (' + s.pieces.length + ')', M, y); y += 14;
+    J.setFont('helvetica', 'bold'); J.setFontSize(10); J.text('ARTWORKS DELIVERED: ' + artCount(s), M, y); y += 14;
     J.setFont('helvetica', 'normal'); J.setFontSize(10);
     var shown = s.pieces.slice(0, 12), colW = (W - 2 * M) / 2;
     shown.forEach(function (p, i) {
@@ -731,7 +739,7 @@
     if (!cur) { db.stops.push(inc); return 'added'; }
     // Keep local photos; fill in names, loaded pieces and newer details.
     var newer = (inc.updatedAt || 0) > (cur.updatedAt || 0);
-    ['date', 'time', 'type', 'site', 'address', 'contactName', 'contactPhone', 'contactEmail', 'wallType', 'access'].forEach(function (k) { if (newer || !cur[k]) cur[k] = inc[k]; });
+    ['date', 'time', 'type', 'site', 'address', 'artCount', 'contactName', 'contactPhone', 'contactEmail', 'wallType', 'access'].forEach(function (k) { if (newer || !cur[k]) cur[k] = inc[k]; });
     inc.tools.forEach(function (t) {
       var m = cur.tools.find(function (x) { return x.id === t.id; });
       if (!m) cur.tools.push(t); else if (!m.who.trim() || (newer && t.who.trim())) m.who = t.who;
@@ -760,6 +768,40 @@
       } catch (e) { toast('That file isn’t an Install job'); }
     };
     fr.readAsText(file);
+  }
+
+
+  /* ---------- View: month calendar ---------- */
+  function viewCal(month, sel) {
+    if (!/^\d{4}-\d{2}$/.test(month)) month = todayISO().slice(0, 7);
+    var y = +month.slice(0, 4), m = +month.slice(5, 7) - 1;
+    var first = new Date(y, m, 1), days = new Date(y, m + 1, 0).getDate(), lead = first.getDay();
+    var prev = isoDate(new Date(y, m - 1, 1)).slice(0, 7), next = isoDate(new Date(y, m + 1, 1)).slice(0, 7);
+    var counts = {}, monthStops = 0, monthArt = 0;
+    db.stops.forEach(function (st) {
+      if (st.date.slice(0, 7) !== month) return;
+      counts[st.date] = (counts[st.date] || 0) + 1; monthStops++; monthArt += artCount(st);
+    });
+    var today = todayISO();
+    var h = '<div class="screen no-tabs">' +
+      '<div class="top"><a class="icon-btn" href="#/day/' + sel + '" aria-label="Back to ' + esc(fmtDate(sel, true)) + '">' + I.back + '</a><div class="grow"><h1 class="h1">calendar</h1><div class="sub">' + plural(monthStops, 'stop') + ' · ' + plural(monthArt, 'artwork') + ' this month</div></div></div>' +
+      '<div class="between"><a class="icon-btn" href="#/cal/' + prev + '/' + sel + '" aria-label="Previous month">' + I.left + '</a>' +
+      '<div style="font-family:var(--display);font-weight:900;font-size:20px;color:#FFF4C4">' + first.toLocaleDateString('en-US', { month: 'long', year: 'numeric' }).toLowerCase() + '</div>' +
+      '<a class="icon-btn" href="#/cal/' + next + '/' + sel + '" aria-label="Next month">' + I.right + '</a></div>' +
+      '<div class="cal" role="grid" aria-label="' + first.toLocaleDateString('en-US', { month: 'long', year: 'numeric' }) + '">' +
+      ['S', 'M', 'T', 'W', 'T', 'F', 'S'].map(function (d) { return '<div class="cal-h" aria-hidden="true">' + d + '</div>'; }).join('');
+    for (var i = 0; i < lead; i++) h += '<div></div>';
+    for (var d = 1; d <= days; d++) {
+      var iso = month + '-' + pad2(d), n = counts[iso] || 0;
+      var cls = 'cal-d' + (n ? ' has' : '') + (iso === today ? ' today' : '') + (iso === sel ? ' sel' : '');
+      h += '<a class="' + cls + '" href="#/day/' + iso + '" aria-label="' + esc(fmtDate(iso, true)) + (n ? ', ' + plural(n, 'stop') : ', no stops') + '"><span>' + d + '</span>' + (n ? '<em>' + n + '</em>' : '') + '</a>';
+    }
+    h += '</div>' +
+      '<div class="row chips" style="justify-content:center"><span class="chip pink">Has stops</span><span class="chip ink" style="box-shadow:inset 0 0 0 2px #E0EF4A">Today</span><span class="chip ink" style="box-shadow:inset 0 0 0 2px #FFF4C4">Selected</span></div>' +
+      '<div class="btn-row"><a class="btn cream" href="#/cal/' + today.slice(0, 7) + '/' + sel + '">This month</a><a class="btn lime" href="#/day/' + today + '">Today</a></div>' +
+      '<label class="field"><span>Or jump to a date</span><input class="input" type="date" value="' + sel + '" data-ch="jump" aria-label="Jump to a date"></label>' +
+      '</div>';
+    return h;
   }
 
   /* ---------- View: settings ---------- */
@@ -878,6 +920,7 @@
   };
   var CHS = {
     import: function (t) { if (t.files[0]) importFile(t.files[0]); t.value = ''; },
+    jump: function (t) { if (/^\d{4}-\d{2}-\d{2}$/.test(t.value)) go('#/day/' + t.value); },
     'piece-photo': function (t) {
       var s = getStop(route.id), p = s.pieces.find(function (x) { return x.id === t.getAttribute('data-id'); });
       addFiles(t.files).then(function (ids) { p.photos = p.photos.concat(ids); touch(s); render(true); if (ids.length) toast('Condition photo saved'); });

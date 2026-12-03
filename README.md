@@ -12,7 +12,8 @@ A mobile web app for delivering and installing framed art. It has today's stops,
 Once it's added to the home screen, it opens full screen with the Install icon and keeps working with no signal.
 
 ## What it does
-- **Stops:** schedule stops by day, with the address, a directions button, the on-site contact (call, text, email), wall type and access notes.
+- **Calendar:** tap the date at the top of the day screen to open a month calendar. Days with stops are pink, with a count. Tap any day to go straight to it, or type a date in the box under the calendar.
+- **Stops:** schedule stops by day, with the number of artworks to deliver, the address, a directions button, the on-site contact (call, text, email), wall type and access notes.
 - **Load the van:**
   - Tick off each piece as it's loaded.
   - Take condition photos and add notes.
